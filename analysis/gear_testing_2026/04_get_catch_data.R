@@ -218,6 +218,56 @@ fish_length_freq <-
 
 saveRDS(fish_length_freq, here::here("data", "06_catch_data", "size_freq_fish.rds"))
 
+# Raw length data for length-frequency analysis
+
+
+survey_id_str <- 599
+year <- 2026
+
+race_data_length <- 
+  RODBC::sqlQuery(
+    channel,
+    paste0(
+      "SELECT 
+       c.cruise_id, 
+       c.cruise, 
+       c.survey_id, 
+       c.vessel_id, 
+       h.haul, 
+       h.haul_type, 
+       h.gear, 
+       h.haul_id, 
+       l.species_code, 
+       l.length, 
+       l.frequency
+     FROM RACE_DATA.CRUISES c
+     INNER JOIN RACE_DATA.HAULS h
+       ON c.cruise_id = h.cruise_id
+     INNER JOIN RACE_DATA.LENGTHS l
+       ON h.haul_id = l.haul_id
+     WHERE c.survey_id IN (", survey_id_str, ")
+       AND EXTRACT(YEAR FROM c.start_date) = ", year, "
+       AND EXTRACT(YEAR FROM h.create_date) = ", year, "
+       AND l.species_code IN (", paste(analysis_species$SPECIES_CODE, collapse = ","), ", 21741)
+       AND h.haul_type = 23
+       AND h.performance >= 0;"
+    )
+  )
+
+raw_lengths <- 
+  race_data_length |>
+  dplyr::mutate(SPECIES_CODE = ifelse(SPECIES_CODE == 21741, 21740, SPECIES_CODE)) |>
+  dplyr::group_by(
+  SPECIES_CODE,
+  GEAR
+) |>
+  dplyr::summarise(
+    N_LENGTHS = sum(FREQUENCY)
+  )
+
+saveRDS(raw_lengths, here::here("data", "06_catch_data", "raw_lengths_fish.rds"))
+
+
 # Get position data ----
 
 channel <- trawlmetrics::get_connected(schema = "AFSC")

@@ -277,6 +277,8 @@ fish_length_data <- readRDS(here::here("data", "06_catch_data", "fish_size_data.
 
 fish_length_freq <- readRDS(here::here("data", "06_catch_data", "size_freq_fish.rds"))
 
+raw_lengths <- readRDS(here::here("data", "06_catch_data", "raw_lengths_fish.rds"))
+
 # Summary table for size-frequency composition ----
 
 crab_size_table_by_sex <- 
@@ -343,6 +345,10 @@ size_table <- size_summary |>
   tidyr::pivot_wider(values_from = c(N, MEAN_SIZE, RANGE_SIZE), names_from = "GEAR_NAME") |>
   dplyr::filter(!is.na(SEX)) |>
   dplyr::arrange(COMMON_NAME)
+
+# Replace walleye pollock numbers with raw length frequencies
+size_table$`N_83-112`[size_table$COMMON_NAME == "walleye pollock"] <- raw_lengths$N_LENGTHS[raw_lengths$SPECIES_CODE == 21740 & raw_lengths$GEAR == 44]
+size_table$`N_RRT`[size_table$COMMON_NAME == "walleye pollock"] <- raw_lengths$N_LENGTHS[raw_lengths$SPECIES_CODE == 21740 & raw_lengths$GEAR == 220]
 
 write.csv(size_table, 
           file = here::here("plots", "catch_comparison", "size_summary_table.csv"), 
