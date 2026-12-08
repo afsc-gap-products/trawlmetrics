@@ -67,7 +67,7 @@ bcs_hline <-
   ) |>
   dplyr::mutate(
     min = 0,
-    max = 2.54*3
+    max = 2.54*2.5
   )
 
 # Make plots

@@ -143,7 +143,7 @@ bcs_hline <-
   ) |>
   dplyr::mutate(
     min = 0,
-    max = 2.54*3
+    max = 2.54*2.5
   )
 
 # Plots
@@ -183,7 +183,7 @@ bcs_closed_open_summary <- bcs_data_by_haul |>
 #       ),
 #     size = 2.3
 #   ) +
-#   geom_hline(yintercept = c(0, 2.54*3), linetype = 2) +
+#   geom_hline(yintercept = c(0, 2.54*2.5), linetype = 2) +
 #   scale_x_continuous(name = "Distance from center (m)", breaks = c(0, 2, 8, 13, 16, 18, 21, 29)) +
 #   scale_y_continuous(name = "Footrope/bridle elevation (cm)") +
 #   scale_shape_manual(name = "Codend", values = codend_symbols) +
@@ -763,7 +763,7 @@ ggplot() +
   theme_bw()
 
 ggplot() +
-  geom_hline(yintercept = c(0, 2.54*3), linetype = 2) +
+  geom_hline(yintercept = c(0, 2.54*2.5), linetype = 2) +
   geom_point(
     data = dplyr::filter(gt_bcs_subset, DISTANCE == 13),
     mapping = aes(
@@ -786,7 +786,7 @@ ggplot() +
   theme_bw()
 
 ggplot() +
-  geom_hline(yintercept = c(0, 2.54*3), linetype = 2) +
+  geom_hline(yintercept = c(0, 2.54*2.5), linetype = 2) +
   geom_point(
     data = dplyr::filter(gt_bcs_subset, DISTANCE == 16),
     mapping = aes(
@@ -809,7 +809,7 @@ ggplot() +
   theme_bw()
 
 ggplot() +
-  geom_hline(yintercept = c(0, 2.54*3), linetype = 3) +
+  geom_hline(yintercept = c(0, 2.54*2.5), linetype = 3) +
   geom_point(
     data = dplyr::filter(gt_bcs_subset, DISTANCE == 8),
     mapping = aes(
@@ -832,7 +832,7 @@ ggplot() +
   theme_bw()
 
 ggplot() +
-  geom_hline(yintercept = c(0, 2.54*3), linetype = 2) +
+  geom_hline(yintercept = c(0, 2.54*2.5), linetype = 2) +
   geom_point(
     data = dplyr::filter(gt_bcs_subset, DISTANCE == 0),
     mapping = aes(
@@ -856,7 +856,7 @@ ggplot() +
   theme_bw()
 
 ggplot() +
-  geom_hline(yintercept = c(0, 2.54*3), linetype = 2) +
+  geom_hline(yintercept = c(0, 2.54*2.5), linetype = 2) +
   geom_point(
     data = dplyr::filter(gt_bcs_subset, DISTANCE == 21),
     mapping = aes(
