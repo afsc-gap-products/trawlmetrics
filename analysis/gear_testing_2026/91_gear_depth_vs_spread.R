@@ -29,18 +29,26 @@ get_gam_labels <- function(df, y_expr) {
     )
 }
 
-gear_colors <- c(
-  "EBS shelf/NBS (83-112)"      = "#0072B2", # Blue
-  "GOA/AI (PNE w/ roller gear)" = "#D55E00", # Vermilion
-  "EBS slope (PNE w/ mudsweep)" = "#009E73"  # Bluish green
-)
+# gear_colors <- c(
+#   "EBS shelf/NBS (83-112)"      = "#0072B2", # Blue
+#   "GOA/AI (PNE w/ roller gear)" = "#D55E00", # Vermilion
+#   "EBS slope (PNE w/ mudsweep)" = "#009E73"  # Bluish green
+# )
 
 # Wing spread ----
 dev_labels_1 <- get_gam_labels(dat, NET_WIDTH_M)
 
 p_spread <- ggplot(dat, aes(x = DEPTH_M, y = NET_WIDTH_M)) +
-  geom_point(size = 0.2, alpha = 0.15) +
-  geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), linewidth = 0.4) +
+  geom_point(
+    size = 0.2, 
+    alpha = 0.15, 
+    color = "grey70") +
+  geom_smooth(
+    method = "gam", 
+    formula = y ~ s(x, bs = "cs"), 
+    linewidth = 0.3, 
+    color = "darkred",
+    fill = "lightcoral") +
   geom_text(
     data = dev_labels_1,
     aes(x = Inf, y = Inf, label = label),
@@ -63,9 +71,15 @@ p_spread <- ggplot(dat, aes(x = DEPTH_M, y = NET_WIDTH_M)) +
 # Spread/height ----
 dev_labels_2 <- get_gam_labels(dat, NET_WIDTH_M / NET_HEIGHT_M)
 
-p_ratio <- ggplot(data = dat, mapping = aes(x = DEPTH_M, y = NET_WIDTH_M / NET_HEIGHT_M, color = GEAR_SURVEY)) +
-  geom_point(size = 0.2, alpha = 0.15) +
-  geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), linewidth = 0.7) +
+p_ratio <- ggplot(data = dat, mapping = aes(x = DEPTH_M, y = NET_WIDTH_M / NET_HEIGHT_M)) +
+  geom_point(size = 0.2, alpha = 0.15, color = "grey70") +
+  geom_smooth(
+    method = "gam", 
+    formula = y ~ s(x, bs = "cs"), 
+    linewidth = 0.4, 
+    color = "darkred",
+    fill = "lightcoral"
+  ) +
   geom_text(
     data = dev_labels_2,
     aes(x = Inf, y = Inf, label = label),
@@ -74,7 +88,6 @@ p_ratio <- ggplot(data = dat, mapping = aes(x = DEPTH_M, y = NET_WIDTH_M / NET_H
     inherit.aes = FALSE
   ) +
   facet_wrap(~GEAR_SURVEY) +
-  scale_color_manual(values = gear_colors) +
   scale_x_log10(name = "Bottom depth (m)") +
   scale_y_continuous(name = "Spread/height") +
   theme_bw(base_size = 10) +
