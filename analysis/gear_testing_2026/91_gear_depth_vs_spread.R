@@ -38,9 +38,9 @@ gear_colors <- c(
 # Wing spread ----
 dev_labels_1 <- get_gam_labels(dat, NET_WIDTH_M)
 
-p_spread <- ggplot(dat, aes(x = DEPTH_M, y = NET_WIDTH_M, color = GEAR_SURVEY)) +
+p_spread <- ggplot(dat, aes(x = DEPTH_M, y = NET_WIDTH_M)) +
   geom_point(size = 0.2, alpha = 0.15) +
-  geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), linewidth = 0.7) +
+  geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), linewidth = 0.4) +
   geom_text(
     data = dev_labels_1,
     aes(x = Inf, y = Inf, label = label),
@@ -49,7 +49,6 @@ p_spread <- ggplot(dat, aes(x = DEPTH_M, y = NET_WIDTH_M, color = GEAR_SURVEY)) 
     inherit.aes = FALSE
   ) +
   facet_wrap(~GEAR_SURVEY) +
-  scale_color_manual(values = gear_colors) +
   scale_x_log10(name = "Bottom depth (m)") +
   scale_y_continuous(name = "Upper wing spread (m)") +
   theme_bw(base_size = 10) +
