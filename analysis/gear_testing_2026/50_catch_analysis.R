@@ -393,7 +393,7 @@ p_crab_40_60 <-
   ) +
   scale_x_continuous(name = expression(CPUE[83-112]*' '*('#'%.%km^-2)), limits = c(0, max(crab_40_60_freq$CPUE_NOKM2))) +
   scale_y_continuous(name = expression(CPUE[RRT]*' '*('#'%.%km^-2)), limits = c(0, max(crab_40_60_freq$CPUE_NOKM2))) +
-  facet_wrap(~"Chinoecetes spp. (40-60 mm)") +
+  facet_wrap(~"Chionoecetes spp. (40-60 mm)") +
   theme_bw() +
   theme(strip.background = element_blank(),
         strip.text = element_text(size = 9, face = "bold"),
