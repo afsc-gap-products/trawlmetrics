@@ -355,10 +355,8 @@ bcs_data_by_haul |>
 
 library(dplyr)
 
-# 1. Target distances (add or remove values as needed)
 target_distances <- c(0, 8, 13, 21)
 
-# 2. Unified data prep across all distances
 bcs_data <- bcs_data_by_haul |>
   dplyr::inner_join(
     dplyr::select(trawl_data_by_haul, HAUL, WIRE_LENGTH_FM, BOTTOM_DEPTH),
