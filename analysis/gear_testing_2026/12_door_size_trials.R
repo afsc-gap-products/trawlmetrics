@@ -1,8 +1,4 @@
-library(trawlmetrics)
-library(patchwork)
-library(readxl)
-library(dplyr)
-library(car)
+source("00_functions.R")
 
 # Door trial data ------------
 
@@ -18,7 +14,8 @@ marport_pings <- readRDS(here::here("data", "marport_pings.rds"))
 
 # Blocks and wire lengths with at least one good treatment per door size
 matched_door_treatments <- 
-  door_trial_data |>
+  trawl_data_by_haul |>
+  dplyr::inner_join(door_blocks) |>
   dplyr::group_by(
     BLOCK,
     WIRE_LENGTH_FM,

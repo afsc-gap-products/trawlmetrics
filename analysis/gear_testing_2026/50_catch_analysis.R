@@ -1,11 +1,6 @@
 # Catch comparison results
 
-library(trawlmetrics)
-library(akgfmaps)
-library(ggthemes)
-library(shadowtext)
-library(dplyr)
-library(ggpp)
+source("00_functions.R")
 
 # Matched catch treatments
 catch_treatments <- 
@@ -282,6 +277,8 @@ fish_length_data <- readRDS(here::here("data", "06_catch_data", "fish_size_data.
 
 fish_length_freq <- readRDS(here::here("data", "06_catch_data", "size_freq_fish.rds"))
 
+raw_lengths <- readRDS(here::here("data", "06_catch_data", "raw_lengths_fish.rds"))
+
 # Summary table for size-frequency composition ----
 
 crab_size_table_by_sex <- 
@@ -349,6 +346,10 @@ size_table <- size_summary |>
   dplyr::filter(!is.na(SEX)) |>
   dplyr::arrange(COMMON_NAME)
 
+# Replace walleye pollock numbers with raw length frequencies
+size_table$`N_83-112`[size_table$COMMON_NAME == "walleye pollock"] <- raw_lengths$N_LENGTHS[raw_lengths$SPECIES_CODE == 21740 & raw_lengths$GEAR == 44]
+size_table$`N_RRT`[size_table$COMMON_NAME == "walleye pollock"] <- raw_lengths$N_LENGTHS[raw_lengths$SPECIES_CODE == 21740 & raw_lengths$GEAR == 220]
+
 write.csv(size_table, 
           file = here::here("plots", "catch_comparison", "size_summary_table.csv"), 
           row.names = FALSE)
@@ -392,7 +393,7 @@ p_crab_40_60 <-
   ) +
   scale_x_continuous(name = expression(CPUE[83-112]*' '*('#'%.%km^-2)), limits = c(0, max(crab_40_60_freq$CPUE_NOKM2))) +
   scale_y_continuous(name = expression(CPUE[RRT]*' '*('#'%.%km^-2)), limits = c(0, max(crab_40_60_freq$CPUE_NOKM2))) +
-  facet_wrap(~"Chinoecetes spp. (40-60 mm)") +
+  facet_wrap(~"Chionoecetes spp. (40-60 mm)") +
   theme_bw() +
   theme(strip.background = element_blank(),
         strip.text = element_text(size = 9, face = "bold"),
@@ -564,3 +565,46 @@ ggsave(
   dpi = 300
 )
 
+# Total catch by haul
+
+catch_records <- readRDS(here::here("data", "06_catch_data", "catch_records.rds"))
+
+total_catch <- 
+  dplyr::inner_join(
+  catch_records,
+  catch_treatments
+) |>
+  dplyr::group_by(
+    GEAR_NAME, BLOCK, AREA_SWEPT_KM2
+  ) |>
+  dplyr::summarise(
+    TOTAL_CATCH_KG = sum(WEIGHT, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(TOTAL_CPUE_KGKM2 = TOTAL_CATCH_KG/AREA_SWEPT_KM2) |>
+  dplyr::select(-TOTAL_CATCH_KG, -AREA_SWEPT_KM2) |>
+  tidyr::pivot_wider(
+    names_from = GEAR_NAME,
+    values_from = TOTAL_CPUE_KGKM2
+  ) 
+
+# T-tests and summary statistics for catch size
+
+mean(total_catch$`83-112`)
+sd(total_catch$`83-112`)
+mean(total_catch$RRT)
+sd(total_catch$RRT)
+
+t.test(
+  total_catch$`83-112`,
+  total_catch$RRT,
+  paired = TRUE)
+
+summary(lm(RRT ~ `83-112` + 0, data = total_catch))
+
+ggplot() +
+  geom_point(
+    data = total_catch,
+    mapping = aes(x = `83-112`, y = `RRT`)
+             ) +
+  geom_abline(slope = 1, intercept = 0, linetype = 2)

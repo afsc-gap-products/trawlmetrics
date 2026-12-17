@@ -1,11 +1,6 @@
 # Evaluating effects of rigging on footrope and bridle elevation
 
-library(trawlmetrics)
-library(ggthemes)
-library(dplyr)
-library(scales)
-library(ggnewscale)
-library(glmmTMB)
+source("00_functions.R")
 
 # Load data
 trawl_data_by_haul <- readRDS(here::here("data", "trawl_data_by_haul.rds"))
@@ -55,7 +50,7 @@ p_dtb_by_side <-
     xmin = -Inf,
     xmax = Inf,
     ymin = 0,
-    ymax = 2.54 * 3,
+    ymax = 2.54 * 2.5,
     alpha = 0.25,
     fill = "grey50"
   ) +
@@ -119,7 +114,7 @@ p_dtb_events <-
     xmin = -Inf, 
     xmax = Inf, 
     ymin = 0, 
-    ymax = 2.54 * 3, 
+    ymax = 2.54*2.5, 
     alpha = 0.15,  
     fill = "green4"
   ) +
@@ -224,7 +219,7 @@ p_dtb_closed <-
     xmin = -Inf, 
     xmax = Inf, 
     ymin = 0, 
-    ymax = 2.54 * 3, 
+    ymax = 2.54*2.5, 
     alpha = 0.15,  
     fill = "green4"
   ) +
@@ -305,7 +300,7 @@ bcs_hline <-
   ) |>
   dplyr::mutate(
     min = 0,
-    max = 2.54*3
+    max = 2.54*2.5
   )
 
 codend_symbols <- c('Open' = 1, 'Closed' = 16)
@@ -324,7 +319,7 @@ p_mean_bcs_height_45 <-
       ),
     size = 2.3
   ) +
-  geom_hline(yintercept = c(0, 2.54*3), linetype = 2) +
+  geom_hline(yintercept = c(0, 2.54*2.5), linetype = 2) +
   scale_x_continuous(name = "Distance from center (m)", breaks = c(0, 2, 8, 13, 16, 18, 21, 29)) +
   scale_y_continuous(name = "Footrope/bridle elevation (cm)") +
   scale_shape_manual(name = "Codend", values = codend_symbols) +
@@ -360,10 +355,8 @@ bcs_data_by_haul |>
 
 library(dplyr)
 
-# 1. Target distances (add or remove values as needed)
 target_distances <- c(0, 8, 13, 21)
 
-# 2. Unified data prep across all distances
 bcs_data <- bcs_data_by_haul |>
   dplyr::inner_join(
     dplyr::select(trawl_data_by_haul, HAUL, WIRE_LENGTH_FM, BOTTOM_DEPTH),
